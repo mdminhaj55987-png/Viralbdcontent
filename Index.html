@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1"> 
+    <title>Online income earning </title>
+<script src='//libtl.com/sdk.js' data-zone='10649359' data-sdk='show_10649359'></script>
+
+    <script src="https://sad.adsgram.ai/js/adsgram-adbox.js"></script>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+      import { getDatabase, ref, set, push } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+      // আপনার Firebase Config এখানে বসান
+      const firebaseConfig = {
+        apiKey: "AIzaSyAYj2AGcDm7kKVm3W_BJogcY2MPMPGgwAU",
+  authDomain: "online-eraning-22953.firebaseapp.com",
+  databaseURL: "https://online-eraning-22953-default-rtdb.firebaseio.com",
+  projectId: "online-eraning-22953",
+  storageBucket: "online-eraning-22953.firebasestorage.app",
+  messagingSenderId: "1010449141133",
+  appId: "1:1010449141133:web:744962c94cb2f8b06081c4",
+  measurementId: "G-85TG7S0EQG"
+};
+
+      // Initialize Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+
+      // অ্যাড দেখা শেষ হলে ডাটাবেসে সেভ করার ফাংশন
+      window.saveUserReward = function() {
+        const userRef = ref(db, 'rewards/');
+        const newRewardRef = push(userRef);
+        set(newRewardRef, {
+          status: "Completed",
+          timestamp: new Date().toISOString(),
+          platform: "Blogger"
+        }).then(() => {
+          alert("Success! Reward saved to Firebase.");
+        });
+      };
+    </script>
+
+    <style>
+        body { background-color: #f4f4f9; font-family: sans-serif; display: flex; justify-content: center; padding: 20px; }
+        .panel {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 { color: #333; }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-ads { background-color: #ff9800; color: white; }
+        .btn-ads:hover { background-color: #e68a00; }
+        .btn-tg { background-color: #0088cc; color: white; }
+        .btn-tg:hover { background-color: #0077b5; }
+    </style>
+</head> 
+<body> 
+
+    <div class="panel">
+        <h2>User Dashboard</h2>
+        <p>Complete tasks to earn rewards.</p>
+
+        <button class="btn btn-ads" onclick="showAdsgram()">📺 Watch Ad & Earn</button>
+
+        <a href="https://@Viralbdcontent_bot/YOUR_BOT_USERNAME" class="btn btn-tg" target="_blank">💬 Contact Support Bot</a>
+    </div>
+
+    <script>
+        // Adsgram Logic
+        function showAdsgram(int-23651) {
+            // YOUR_ADSGRAM_BLOCK_ID এর জায়গায় আপনার আইডি দিন
+            const AdController = window.Adsgram.init({ blockId: "YOUR_ADSGRAM_BLOCK_ID" });
+
+            AdController.show().then(() => {
+                // অ্যাড সফলভাবে দেখা হলে Firebase এ ডাটা সেভ হবে
+                window.saveUserReward();
+            }).catch((err) => {
+                alert("Ad error or skipped.");
+                console.error(err);
+            });
+        }
+    </script>
+
+</body>
+</html>
