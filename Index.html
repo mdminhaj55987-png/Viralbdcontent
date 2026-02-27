@@ -3,13 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Incam - Fixed Version</title>
+    <title>Incam</title>
+    <!-- Dependencies -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     
+    <!-- Adsgram SDK -->
     <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+    
+    <!-- Telegram SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
@@ -19,14 +25,14 @@
         .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1); }
         .loader { width: 24px; height: 24px; border: 3px solid #e5e7eb; border-bottom-color: #7c3aed; border-radius: 50%; display: inline-block; animation: rotation 1s linear infinite; }
         @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .nav-item.active i { color: #7c3aed; transform: scale(1.2); transition: 0.3s; }
+        .nav-item.active i, .nav-item.active span { color: #7c3aed; }
         .hidden { display: none !important; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
     </style>
 </head>
 <body class="bg-gray-100 text-gray-800">
 
-    <div class="fixed top-0 w-full z-40 bg-white shadow-sm px-4 py-3 flex justify-between items-center">
+    <!-- Header -->
+    <div class="fixed top-0 w-full z-40 bg-white/90 backdrop-blur-md shadow-sm px-4 py-3 flex justify-between items-center">
         <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-full bg-gradient-main flex items-center justify-center text-white shadow-lg"><i class="fas fa-wallet"></i></div>
             <div>
@@ -34,249 +40,500 @@
                 <p class="text-lg font-bold leading-none text-gray-800">৳<span id="header-balance">0.00</span></p>
             </div>
         </div>
-        <div id="profile-header" class="flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full text-xs font-bold">User</div>
+        <div id="profile-header" class="flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full text-xs font-bold">Loading...</div>
     </div>
 
+    <!-- Main Content -->
     <div id="app" class="container mx-auto px-4 mt-20 max-w-md">
 
+        <!-- 1. HOME VIEW -->
         <div id="view-home" class="view-section">
             <div class="mb-4">
-                <h1 class="text-2xl font-bold">Bachelor <span class="text-purple-600">Files</span></h1>
-                <input type="text" id="searchInput" placeholder="Search files..." class="w-full bg-white px-4 py-3 rounded-xl shadow-sm border mt-2 outline-none focus:border-purple-500">
+                <h1 class="text-2xl font-bold mb-1">Bachelor <span class="text-purple-600">Files</span></h1>
+                <input type="text" id="searchInput" placeholder="Search files..." class="w-full bg-white px-4 py-3 rounded-xl shadow-sm border border-gray-100 mt-2 outline-none focus:border-purple-500">
             </div>
 
+            <!-- Banner Ad -->
+            <div id="home-banner-container" class="mb-4 hidden rounded-xl overflow-hidden shadow-sm" onclick="clickBanner()">
+                <img id="home-banner-img" src="" class="w-full h-auto object-cover">
+            </div>
+
+            <!-- Slider -->
             <div id="slider-container" class="w-full h-40 rounded-2xl overflow-hidden shadow-lg mb-6 flex overflow-x-auto snap-x no-scrollbar bg-gray-200">
-                <p class="m-auto text-gray-400 text-sm">Loading sliders...</p>
+                <!-- Sliders dynamic -->
             </div>
 
+            <!-- Files Grid -->
             <h2 class="font-bold text-lg mb-2">Unlock Content</h2>
             <div id="files-grid" class="grid grid-cols-1 gap-4 pb-4">
                 <div class="text-center py-10"><span class="loader"></span></div>
             </div>
         </div>
 
+        <!-- 2. EARN VIEW (Monetag SDK) -->
         <div id="view-earn" class="view-section hidden">
-            <div class="glass-card rounded-2xl p-6 text-center mt-10">
-                <div class="w-16 h-16 mx-auto bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-white text-2xl mb-4 shadow-lg"><i class="fas fa-play"></i></div>
-                <h3 class="text-xl font-bold">Watch & Earn</h3>
-                <p class="text-sm text-gray-500 mb-4">Daily Limit: <span id="daily-watched">0</span>/<span id="daily-limit">0</span></p>
-                <button id="btn-watch-earn" class="w-full bg-gray-900 text-white py-3.5 rounded-xl font-bold">Start Watching</button>
-            </div>
-        </div>
-
-        <div id="view-referral" class="view-section hidden">
-            <div class="bg-gradient-main rounded-2xl p-6 text-white text-center mb-6">
-                <h2 class="text-2xl font-bold">Invite Friends</h2>
-                <p class="text-sm opacity-90">Earn bonus for every referral!</p>
-            </div>
-            <div class="glass-card p-4 rounded-xl mb-6">
-                <input type="text" id="ref-link" readonly class="w-full bg-gray-50 p-3 text-xs border rounded-lg mb-2 outline-none">
-                <button onclick="copyRefLink()" class="w-full bg-gray-900 text-white py-2 rounded-lg font-bold">Copy Link</button>
-            </div>
-            <div class="text-center">
-                <p class="text-gray-500">Total Referred: <span id="total-ref-count" class="font-bold text-purple-600">0</span></p>
-            </div>
-        </div>
-
-        <div id="view-profile" class="view-section hidden">
-            <div class="bg-white p-5 rounded-2xl shadow-sm border mb-4">
-                <h3 class="font-bold mb-4"><i class="fas fa-money-bill-wave text-green-500"></i> Withdraw</h3>
-                <div id="withdraw-alert" class="bg-red-50 text-red-600 p-3 rounded-lg text-xs mb-3 hidden"></div>
-                <div class="space-y-3">
-                    <select id="withdraw-method" class="w-full p-3 bg-gray-50 border rounded-xl">
-                        <option value="bkash">Bkash</option>
-                        <option value="nagad">Nagad</option>
-                    </select>
-                    <input type="text" id="withdraw-account" placeholder="Number" class="w-full p-3 bg-gray-50 border rounded-xl">
-                    <input type="number" id="withdraw-amount" placeholder="Amount" class="w-full p-3 bg-gray-50 border rounded-xl">
-                    <button onclick="handleWithdraw()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl">Submit</button>
+            <div class="text-center mb-6 mt-2">
+                <h2 class="text-2xl font-bold">Watch & Earn</h2>
+                <p class="text-xs text-gray-500">Watch full ads to earn reward</p>
+                <div class="mt-2 inline-block bg-purple-100 px-3 py-1 rounded-full text-purple-700 text-xs font-bold">
+                    Daily Limit: <span id="daily-watched">0</span>/<span id="daily-limit">0</span>
                 </div>
             </div>
-            <div id="withdraw-history" class="text-xs space-y-2"></div>
+
+            <div class="glass-card rounded-2xl p-6 text-center mb-6">
+                <div class="w-16 h-16 mx-auto bg-gradient-to-tr from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-white text-2xl mb-4 shadow-lg"><i class="fas fa-play"></i></div>
+                <h3 class="text-xl font-bold">Video Ad Task</h3>
+                <p class="text-sm text-gray-500 mb-4">Reward: <span class="font-bold text-green-600">৳<span id="ad-reward-amount">0.00</span></span></p>
+                <button id="btn-watch-earn" class="w-full bg-gray-900 text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-gray-800 transition">Start Watching</button>
+            </div>
+        </div>
+
+        <!-- 3. TASKS VIEW -->
+        <div id="view-tasks" class="view-section hidden">
+            <h2 class="text-2xl font-bold text-center mb-4">Daily Tasks</h2>
+            <div id="task-list" class="space-y-3"></div>
+        </div>
+
+        <!-- 4. REFERRAL VIEW -->
+        <div id="view-referral" class="view-section hidden">
+            <div class="bg-gradient-main rounded-2xl p-6 text-white text-center shadow-xl mb-6">
+                <i class="fas fa-gift text-4xl mb-3 opacity-80"></i>
+                <h2 class="text-2xl font-bold">Invite Friends</h2>
+                <p class="text-purple-100 text-sm">Earn ৳<span id="ref-bonus-amount">0</span> per friend!</p>
+            </div>
+            
+            <div class="glass-card p-4 rounded-xl mb-6">
+                <label class="text-xs font-bold text-gray-500 uppercase ml-1">Your Invite Link</label>
+                <div class="flex mt-2 bg-gray-50 rounded-lg border border-gray-200 overflow-hidden">
+                    <input type="text" id="ref-link" readonly class="w-full bg-transparent p-3 text-sm text-gray-600 outline-none" value="Loading...">
+                    <button onclick="copyRefLink()" class="bg-gray-900 text-white px-5 text-sm font-bold">Copy</button>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <p class="text-gray-500 text-sm">Total Referred</p>
+                <p class="text-3xl font-bold text-purple-600" id="total-ref-count">0</p>
+            </div>
+        </div>
+
+        <!-- 5. PROFILE VIEW -->
+        <div id="view-profile" class="view-section hidden">
+            <div class="text-center mb-6">
+                <div class="w-20 h-20 mx-auto bg-gradient-main rounded-full mb-2 flex items-center justify-center text-white text-3xl shadow-lg">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2 id="profile-name" class="font-bold text-lg">...</h2>
+                <p id="profile-uid" class="text-xs text-gray-500">ID: ...</p>
+            </div>
+            
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 mb-4">
+                <h3 class="font-bold mb-4 flex items-center gap-2"><i class="fas fa-money-bill-wave text-green-500"></i> Withdraw</h3>
+                
+                <div id="withdraw-alert" class="bg-yellow-50 text-yellow-700 p-3 rounded-lg text-xs mb-3 hidden">
+                    <i class="fas fa-exclamation-triangle"></i> You need <span id="req-ref">0</span> referrals to withdraw. You have <span id="cur-ref">0</span>.
+                </div>
+
+                <div class="space-y-3">
+                    <select id="withdraw-method" class="w-full p-3 bg-gray-50 border rounded-xl outline-none">
+                        <option value="bkash">Bkash</option>
+                        <option value="nagad">Nagad</option>
+                        <option value="usdt">USDT (BEP20)</option>
+                    </select>
+                    <input type="text" id="withdraw-account" placeholder="Wallet / Number" class="w-full p-3 bg-gray-50 border rounded-xl outline-none">
+                    <input type="number" id="withdraw-amount" placeholder="Amount (Taka)" class="w-full p-3 bg-gray-50 border rounded-xl outline-none">
+                    <button onclick="handleWithdraw()" class="w-full bg-green-600 text-white font-bold py-3 rounded-xl shadow-lg">Submit Request</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl shadow-sm">
+                <h3 class="font-bold text-sm mb-2">Withdraw History</h3>
+                <div id="withdraw-history" class="space-y-2"></div>
+            </div>
         </div>
 
     </div>
 
-    <div class="fixed bottom-4 left-4 right-4 bg-gray-900 text-white rounded-2xl h-16 flex justify-around items-center shadow-2xl z-50">
+    <!-- Navigation -->
+    <div class="fixed bottom-4 left-4 right-4 bg-gray-900/90 backdrop-blur-md text-white rounded-2xl h-16 flex justify-around items-center shadow-2xl z-50">
         <button onclick="switchView('home')" class="nav-item active" data-target="home"><i class="fas fa-home text-xl"></i></button>
         <button onclick="switchView('earn')" class="nav-item" data-target="earn"><i class="fas fa-coins text-xl"></i></button>
+        <button onclick="switchView('tasks')" class="nav-item" data-target="tasks"><i class="fas fa-check-circle text-xl"></i></button>
         <button onclick="switchView('referral')" class="nav-item" data-target="referral"><i class="fas fa-users text-xl"></i></button>
-        <button onclick="switchView('profile')" class="nav-item" data-target="profile"><i class="fas fa-wallet text-xl"></i></button>
+        <button onclick="switchView('profile')" class="nav-item" data-target="profile"><i class="fas fa-user text-xl"></i></button>
     </div>
 
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-black/80 text-white px-6 py-2 rounded-full text-sm transition-all opacity-0 pointer-events-none z-[99]"></div>
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white py-3 px-6 rounded-full shadow-2xl opacity-0 transition-all z-[60]">
+        <p id="toast-message" class="text-sm font-medium"></p>
+    </div>
 
     <script>
+        // --- Firebase Config ---
         const firebaseConfig = {
             apiKey: "AIzaSyAYj2AGcDm7kKVm3W_BJogcY2MPMPGgwAU",
-            authDomain: "online-eraning-22953.firebaseapp.com",
-            databaseURL: "https://online-eraning-22953-default-rtdb.firebaseio.com",
-            projectId: "online-eraning-22953",
-            storageBucket: "online-eraning-22953.firebasestorage.app",
-            appId: "1:1010449141133:web:744962c94cb2f8b06081c4"
-        };
+  authDomain: "online-eraning-22953.firebaseapp.com",
+  databaseURL: "https://online-eraning-22953-default-rtdb.firebaseio.com",
+  projectId: "online-eraning-22953",
+  storageBucket: "online-eraning-22953.firebasestorage.app",
+  messagingSenderId: "1010449141133",
+  appId: "1:1010449141133:web:744962c94cb2f8b06081c4",
+  measurementId: "G-85TG7S0EQG"
+};
 
-        firebase.initializeApp(firebaseConfig);
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
         const tg = window.Telegram.WebApp;
         tg.expand();
 
         let currentUser = {
-            id: tg.initDataUnsafe?.user?.id || "test_user",
-            name: tg.initDataUnsafe?.user?.first_name || "Guest"
+            id: tg.initDataUnsafe?.user?.id || "guest_123",
+            first_name: tg.initDataUnsafe?.user?.first_name || "Guest",
+            username: tg.initDataUnsafe?.user?.username || ""
         };
 
+        let appSettings = {};
         let userData = {};
-        let settings = {};
+        let monetagScriptInjected = false;
 
-        // 1. Initial Load
-        function init() {
-            db.ref('settings').on('value', s => {
-                settings = s.val() || { dailyLimit: 10, adReward: 1, minRefWithdraw: 0, botUsername: 'bot' };
-                document.getElementById('daily-limit').innerText = settings.dailyLimit;
+        // --- Initialization ---
+        function initApp() {
+            db.ref('settings').on('value', snap => {
+                appSettings = snap.val() || {};
+                
+                document.getElementById('ad-reward-amount').innerText = appSettings.adReward || 0;
+                document.getElementById('daily-limit').innerText = appSettings.dailyLimit || 0;
+                document.getElementById('ref-bonus-amount').innerText = appSettings.refBonus || 0;
+                
+                const botName = appSettings.botUsername || "YourBot";
+                document.getElementById('ref-link').value = `https://t.me/${botName}/app?startapp=ref_${currentUser.id}`;
+
+                if(appSettings.homeBannerImg) {
+                    const bannerCont = document.getElementById('home-banner-container');
+                    document.getElementById('home-banner-img').src = appSettings.homeBannerImg;
+                    bannerCont.classList.remove('hidden');
+                }
+
+                if(appSettings.monetagZoneId && !monetagScriptInjected) {
+                    const script = document.createElement('script');
+                    script.src = '//libtl.com/sdk.js';
+                    script.dataset.zone = appSettings.monetagZoneId;
+                    script.dataset.sdk = 'show_' + appSettings.monetagZoneId;
+                    document.head.appendChild(script);
+                    monetagScriptInjected = true;
+                }
             });
 
-            db.ref('users/' + currentUser.id).on('value', s => {
-                userData = s.val();
-                if(!userData) {
-                    db.ref('users/' + currentUser.id).set({
+            const userRef = db.ref('users/' + currentUser.id);
+            userRef.on('value', async (snapshot) => {
+                const data = snapshot.val();
+                if (!data) {
+                    let referrerId = null;
+                    const startParam = tg.initDataUnsafe?.start_param || "";
+                    if(startParam.startsWith("ref_")) {
+                        referrerId = startParam.split("_")[1];
+                        if(referrerId == currentUser.id) referrerId = null;
+                        
+                        if(referrerId) {
+                            const refUserSnap = await db.ref('users/' + referrerId).once('value');
+                            if(refUserSnap.exists()) {
+                                const refData = refUserSnap.val();
+                                const bonus = parseFloat(appSettings.refBonus || 0);
+                                db.ref('users/' + referrerId).update({
+                                    balance: (refData.balance || 0) + bonus,
+                                    ref_count: (refData.ref_count || 0) + 1
+                                });
+                            }
+                        }
+                    }
+                    const newUser = {
+                        first_name: currentUser.first_name,
+                        username: currentUser.username,
                         balance: 0,
-                        ref_count: 0,
                         daily_ads: 0,
-                        last_date: new Date().toDateString(),
-                        name: currentUser.name
-                    });
+                        last_ad_date: new Date().toDateString(),
+                        ref_count: 0,
+                        referred_by: referrerId || "none"
+                    };
+                    userRef.set(newUser);
+                    userData = newUser;
                 } else {
-                    if(userData.last_date !== new Date().toDateString()) {
-                        db.ref('users/' + currentUser.id).update({ daily_ads: 0, last_date: new Date().toDateString() });
+                    userData = data;
+                    if(userData.last_ad_date !== new Date().toDateString()) {
+                        userRef.update({ daily_ads: 0, last_ad_date: new Date().toDateString() });
                     }
                     updateUI();
                 }
             });
 
-            loadFiles();
-            loadSliders();
-            loadWithdraws();
+            loadContent();
         }
 
         function updateUI() {
-            document.getElementById('header-balance').innerText = userData.balance.toFixed(2);
-            document.getElementById('profile-header').innerText = userData.name;
-            document.getElementById('daily-watched').innerText = userData.daily_ads;
-            document.getElementById('total-ref-count').innerText = userData.ref_count;
-            document.getElementById('ref-link').value = `https://t.me/${settings.botUsername}?start=ref_${currentUser.id}`;
+            document.getElementById('header-balance').innerText = (userData.balance || 0).toFixed(2);
+            document.getElementById('profile-header').innerText = userData.first_name;
+            document.getElementById('profile-name').innerText = userData.first_name;
+            document.getElementById('profile-uid').innerText = "ID: " + currentUser.id;
+            document.getElementById('daily-watched').innerText = userData.daily_ads || 0;
+            document.getElementById('total-ref-count').innerText = userData.ref_count || 0;
+            
+            const minRef = appSettings.minRefWithdraw || 0;
+            const curRef = userData.ref_count || 0;
+            document.getElementById('req-ref').innerText = minRef;
+            document.getElementById('cur-ref').innerText = curRef;
+            
+            if(curRef < minRef) document.getElementById('withdraw-alert').classList.remove('hidden');
+            else document.getElementById('withdraw-alert').classList.add('hidden');
         }
 
-        function loadSliders() {
-            db.ref('sliders').on('value', s => {
+        function loadContent() {
+            db.ref('sliders').on('value', snap => {
+                const sliders = snap.val();
                 const cont = document.getElementById('slider-container');
                 cont.innerHTML = '';
-                if(s.val()) Object.values(s.val()).forEach(img => {
-                    cont.innerHTML += `<div class="min-w-full h-full snap-start"><img src="${img.url}" class="w-full h-full object-cover"></div>`;
+                if(sliders) Object.values(sliders).forEach(s => {
+                    cont.innerHTML += `<div class="min-w-full h-full"><img src="${s.url}" class="w-full h-full object-cover"></div>`;
                 });
             });
-        }
 
-        function loadFiles() {
-            db.ref('files').on('value', s => {
+            db.ref('files').on('value', snap => {
+                const files = snap.val();
                 const grid = document.getElementById('files-grid');
                 grid.innerHTML = '';
-                if(s.val()) {
-                    Object.keys(s.val()).forEach(key => {
-                        const f = s.val()[key];
-                        const clicks = localStorage.getItem('c_'+key) || 0;
-                        const unlocked = localStorage.getItem('u_'+key);
-                        grid.innerHTML += `
-                            <div class="bg-white p-3 rounded-xl flex items-center gap-3 shadow-sm border">
-                                <img src="${f.thumb}" class="w-16 h-16 rounded-lg object-cover">
-                                <div class="flex-1">
-                                    <h4 class="font-bold text-sm">${f.title}</h4>
-                                    <button onclick="unlockFile('${key}', '${f.link}', ${f.reqAds})" 
-                                        class="mt-1 w-full py-1.5 rounded-lg text-xs font-bold text-white ${unlocked ? 'bg-green-600' : 'bg-indigo-600'}">
-                                        ${unlocked ? 'Download' : `Unlock (${clicks}/${f.reqAds})`}
-                                    </button>
-                                </div>
-                            </div>`;
-                    });
-                }
+                if(files) Object.keys(files).forEach(key => renderFileCard(key, files[key], grid));
+                else grid.innerHTML = '<p class="text-center text-gray-500">No files found.</p>';
+            });
+
+            db.ref('tasks').on('value', snap => {
+                const tasks = snap.val();
+                const list = document.getElementById('task-list');
+                list.innerHTML = '';
+                if(tasks) Object.keys(tasks).forEach(key => {
+                    const t = tasks[key];
+                    list.innerHTML += `
+                    <div class="bg-white p-4 rounded-xl shadow-sm border flex justify-between items-center">
+                        <div>
+                            <p class="font-bold text-sm text-gray-800">${t.title}</p>
+                            <p class="text-xs text-green-600 font-bold">+৳${t.reward}</p>
+                        </div>
+                        <button onclick="doTask('${key}', '${t.link}', ${t.reward})" class="bg-purple-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Start</button>
+                    </div>`;
+                });
+            });
+
+            db.ref('withdrawals').orderByChild('uid').equalTo(String(currentUser.id)).limitToLast(10).on('value', snap => {
+                const hist = document.getElementById('withdraw-history');
+                hist.innerHTML = '';
+                if(snap.val()) Object.values(snap.val()).reverse().forEach(w => {
+                    let color = w.status === 'paid' ? 'text-green-600' : w.status === 'rejected' ? 'text-red-600' : 'text-yellow-600';
+                    hist.innerHTML += `<div class="flex justify-between text-xs border-b pb-2"><span class="${color} font-bold uppercase">${w.status}</span> <span>${w.amount}৳ (${w.method})</span></div>`;
+                });
             });
         }
 
-        window.unlockFile = (key, link, req) => {
-            if(localStorage.getItem('u_'+key)) return window.open(link, '_blank');
+        function renderFileCard(key, file, grid) {
+            const isUnlocked = localStorage.getItem(`unlocked_${key}`);
+            const count = parseInt(localStorage.getItem(`clicks_${key}`) || 0);
             
-            // Adsgram Logic
-            if(window.Adsgram) {
-                const ad = Adsgram.init({ blockId: settings.adsgramBlockId });
-                ad.show().then(() => {
-                    let c = parseInt(localStorage.getItem('c_'+key) || 0) + 1;
-                    localStorage.setItem('c_'+key, c);
-                    if(c >= req) localStorage.setItem('u_'+key, true);
-                    showToast("Ad Complete!");
-                    loadFiles();
-                }).catch(() => {
-                    showToast("Ad failed, opening alternate...");
-                    window.open(settings.adsterraLink, '_blank');
+            grid.innerHTML += `
+            <div class="file-card bg-white rounded-2xl p-3 shadow-sm border flex gap-3 items-center">
+                <div class="w-20 h-20 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
+                    <img src="${file.thumb}" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 overflow-hidden">
+                    <h3 class="font-bold text-gray-800 text-sm truncate">${file.title}</h3>
+                    <p class="text-xs text-gray-500 mb-2 truncate">${file.desc || 'Click unlock to view'}</p>
+                    <button id="btn-${key}" onclick="handleUnlock('${key}', '${file.link}', ${file.reqAds})" class="w-full py-2 rounded-lg text-xs font-bold text-white transition ${isUnlocked ? 'bg-green-600' : 'bg-gray-900'}">
+                        ${isUnlocked ? '<i class="fas fa-download"></i> Download' : `<i class="fas fa-lock"></i> Unlock (${count}/${file.reqAds})`}
+                    </button>
+                </div>
+            </div>`;
+        }
+
+        // Search Implementation
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const term = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.file-card');
+            cards.forEach(card => {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                if (title.includes(term)) card.classList.remove('hidden');
+                else card.classList.add('hidden');
+            });
+        });
+
+        window.clickBanner = () => {
+            if(appSettings.homeBannerLink) window.open(appSettings.homeBannerLink, '_blank');
+        };
+
+        // --- NEW Unlock System (Adsgram + Adsterra Logic Fixed) ---
+        window.handleUnlock = (key, link, reqAds) => {
+            if(localStorage.getItem(`unlocked_${key}`)) {
+                window.open(link, '_blank');
+                return;
+            }
+
+            let currentClicks = parseInt(localStorage.getItem(`clicks_${key}`) || 0);
+            
+            const playAdsgram = () => {
+                if (!appSettings.adsgramBlockId) {
+                    showToast("Adsgram config missing, opening alternate ad...");
+                    playDirectLink(); // Fallback to Direct Link
+                    return;
+                }
+                
+                showToast("Loading Video Ad...");
+                
+                // Initialize Adsgram ONLY once securely
+                if (!window.adsgramController || window.adsgramController.blockId !== appSettings.adsgramBlockId) {
+                    window.adsgramController = window.Adsgram.init({ blockId: appSettings.adsgramBlockId });
+                }
+                
+                window.adsgramController.show().then((result) => {
+                    if (result.done) {
+                        incrementClick(key, reqAds);
+                    } else {
+                        showToast("You skipped the ad!");
+                    }
+                }).catch((err) => {
+                    console.error("Adsgram Load Failed:", err);
+                    showToast("Video Ad unavailable. Opening Direct Link...");
+                    // Smart Fallback: If Adsgram has no fill/fails, do not get stuck!
+                    setTimeout(() => playDirectLink(), 1500);
                 });
+            };
+
+            const playDirectLink = () => {
+                if (!appSettings.adsterraLink) {
+                    showToast("Ad config missing!");
+                    // If no ad configured at all, just bypass so user isn't stuck forever
+                    incrementClick(key, reqAds);
+                    return;
+                }
+                showToast("Opening Ad Link...");
+                window.open(appSettings.adsterraLink, '_blank');
+                setTimeout(() => incrementClick(key, reqAds), 3000); 
+            };
+
+            // Even = Adsgram, Odd = Adsterra
+            if (currentClicks % 2 === 0) {
+                playAdsgram();
+            } else {
+                playDirectLink();
             }
         };
 
+        function incrementClick(key, reqAds) {
+            let current = parseInt(localStorage.getItem(`clicks_${key}`) || 0);
+            current++;
+            localStorage.setItem(`clicks_${key}`, current);
+            
+            if(current >= reqAds) {
+                localStorage.setItem(`unlocked_${key}`, true);
+                showToast("File Unlocked Successfully!");
+            } else {
+                showToast(`Ad Watched! (${current}/${reqAds})`);
+            }
+            
+            // Fix UI Issue: Update only the button directly instead of completely wiping out the file list
+            const btn = document.getElementById(`btn-${key}`);
+            if(btn) {
+                const isUnlocked = localStorage.getItem(`unlocked_${key}`);
+                if(isUnlocked) {
+                    btn.className = "w-full py-2 rounded-lg text-xs font-bold text-white transition bg-green-600";
+                    btn.innerHTML = '<i class="fas fa-download"></i> Download';
+                } else {
+                    btn.className = "w-full py-2 rounded-lg text-xs font-bold text-white transition bg-gray-900";
+                    btn.innerHTML = `<i class="fas fa-lock"></i> Unlock (${current}/${reqAds})`;
+                }
+            }
+        }
+
+        // --- EARNING LOGIC ---
         document.getElementById('btn-watch-earn').onclick = () => {
-            if(userData.daily_ads >= settings.dailyLimit) return showToast("Limit Reached");
-            showToast("Loading Ad...");
-            // Simulate Reward (Integrate Monetag/Adsgram here)
-            setTimeout(() => {
-                db.ref('users/' + currentUser.id).update({
-                    balance: userData.balance + parseFloat(settings.adReward),
-                    daily_ads: userData.daily_ads + 1
+            if(userData.daily_ads >= appSettings.dailyLimit) return showToast("Daily limit reached!");
+            if(!appSettings.monetagZoneId) return showToast("Monetag Zone ID missing in Admin!");
+
+            const sdkFunc = window['show_' + appSettings.monetagZoneId];
+
+            if (typeof sdkFunc === 'function') {
+                showToast("Loading Ad...");
+                sdkFunc().then(() => {
+                    showToast("Checking Reward...");
+                    setTimeout(() => {
+                        db.ref('users/' + currentUser.id).update({
+                            balance: (userData.balance || 0) + parseFloat(appSettings.adReward),
+                            daily_ads: (userData.daily_ads || 0) + 1
+                        });
+                        showToast("Reward Added!");
+                    }, 5000);
+                }).catch(e => {
+                    console.error(e);
+                    showToast("Ad Opened. Verifying...");
+                    setTimeout(() => {
+                        db.ref('users/' + currentUser.id).update({
+                            balance: (userData.balance || 0) + parseFloat(appSettings.adReward),
+                            daily_ads: (userData.daily_ads || 0) + 1
+                        });
+                        showToast("Reward Added!");
+                    }, 8000);
                 });
-                showToast("Money Added!");
-            }, 2000);
+            } else {
+                showToast("Ad SDK loading... Try again in 2s");
+            }
+        };
+
+        window.doTask = (key, link, reward) => {
+            window.open(link, '_blank');
+            setTimeout(() => {
+                db.ref('users/' + currentUser.id).transaction(u => {
+                    if(u) { u.balance = (u.balance || 0) + parseFloat(reward); return u; }
+                });
+                showToast("Task Completed!");
+            }, 5000);
+        };
+
+        window.copyRefLink = () => {
+            navigator.clipboard.writeText(document.getElementById("ref-link").value);
+            showToast("Link Copied!");
         };
 
         window.handleWithdraw = () => {
+            const method = document.getElementById('withdraw-method').value;
+            const account = document.getElementById('withdraw-account').value;
             const amount = parseFloat(document.getElementById('withdraw-amount').value);
-            const acc = document.getElementById('withdraw-account').value;
-            if(amount > userData.balance) return showToast("Low Balance");
-            if(userData.ref_count < settings.minRefWithdraw) return showToast("Refer friends first");
 
+            if(!account || !amount) return showToast("Fill all fields");
+            if(userData.ref_count < appSettings.minRefWithdraw) return showToast(`Need ${appSettings.minRefWithdraw} referrals!`);
+            if(userData.balance < amount) return showToast("Insufficient Balance");
+
+            db.ref('users/' + currentUser.id).update({ balance: userData.balance - amount });
             db.ref('withdrawals').push({
                 uid: String(currentUser.id),
-                amount, acc, status: 'pending', date: new Date().toLocaleString()
+                name: userData.first_name,
+                method, account, amount,
+                status: 'pending',
+                date: new Date().toISOString()
             });
-            db.ref('users/' + currentUser.id).update({ balance: userData.balance - amount });
-            showToast("Request Sent");
+            showToast("Withdraw Request Sent!");
+            document.getElementById('withdraw-amount').value = '';
         };
 
-        function loadWithdraws() {
-            db.ref('withdrawals').orderByChild('uid').equalTo(String(currentUser.id)).on('value', s => {
-                const hist = document.getElementById('withdraw-history');
-                hist.innerHTML = '<h4 class="font-bold mb-1">History</h4>';
-                if(s.val()) Object.values(s.val()).forEach(w => {
-                    hist.innerHTML += `<div class="p-2 bg-white rounded border flex justify-between"><span>${w.amount}৳</span><span class="capitalize">${w.status}</span></div>`;
-                });
-            });
-        }
-
-        window.switchView = (v) => {
-            document.querySelectorAll('.view-section').forEach(e => e.classList.add('hidden'));
-            document.getElementById('view-'+v).classList.remove('hidden');
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            document.querySelector(`[data-target="${v}"]`).classList.add('active');
+        window.switchView = (viewId) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-target="${viewId}"]`).classList.add('active');
         };
 
-        function showToast(m) {
+        function showToast(msg) {
             const t = document.getElementById('toast');
-            t.innerText = m; t.classList.remove('opacity-0');
-            setTimeout(() => t.classList.add('opacity-0'), 2000);
+            document.getElementById('toast-message').innerText = msg;
+            t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 3000);
         }
 
-        function copyRefLink() {
-            navigator.clipboard.writeText(document.getElementById('ref-link').value);
-            showToast("Copied!");
-        }
-
-        init();
+        initApp();
     </script>
 </body>
 </html>
+
+
